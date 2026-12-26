@@ -1,0 +1,15 @@
+.git
+.github
+.gitignore
+
+.env
+.env.*
+
+*.log
+
+coverage.out
+coverage.html
+trivy-results.sarif
+
+README*
+Dockerfile*
