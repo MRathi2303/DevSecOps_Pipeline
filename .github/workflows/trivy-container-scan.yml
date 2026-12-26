@@ -31,7 +31,7 @@ jobs:
       
       # Build Docker image    
       - name: Build Docker Img
-        runs: |
+        run: |
           docker build \
             -t devsecops-app:${{ github.sha }} .
             
