@@ -1,28 +1,30 @@
-name: Github actions config - unit testing
+
+name: Github actions config - unit testing and SAST
 
 on: [push]
 
-jobs: 
+jobs:
   unit-testing:
     runs-on: ubuntu-latest
-    
+
     steps:
-      - name :checkout code
+      - name: Checkout Code
         uses: actions/checkout@v6
-        with: 
+        with:
           fetch-depth: 0
-          
-      - name: setup go   
+
+      - name: Setup Go
         uses: actions/setup-go@v5
-        with: 
+        with:
           go-version: '1.27'
-      
-      - name: build go
+
+      - name: Build Go
         run: go build ./...
-        
+
       - name: Run Unit Tests with Coverage
         run: go test ./... -coverprofile=coverage.out
-        
-      - name: SonarQube Cloud analysis
-        uses: SonarSource / sonarqube-scan-actions@v7
-        env: ${{ secrets.SONAR_TOKEN }}
+
+      - name: SonarQube Cloud Analysis
+        uses: SonarSource/sonarqube-scan-action@v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
