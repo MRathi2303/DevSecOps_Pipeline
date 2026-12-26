@@ -1,4 +1,4 @@
-name: Github actions config
+name: Github actions config - unit testing
 
 on: [push]
 
