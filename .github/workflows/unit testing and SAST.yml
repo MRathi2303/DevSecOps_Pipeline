@@ -4,7 +4,7 @@ name: Github actions config - unit testing and SAST
 on: [push]
 
 jobs:
-  unit-testing:
+  unit testing and SAST:
     runs-on: ubuntu-latest
 
     steps:
