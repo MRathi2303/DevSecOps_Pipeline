@@ -42,9 +42,9 @@ jobs:
           scan-ref: .
           scanners: vuln
           vuln-type: library
-          severity: HIGH,CRITICAL
+          #severity: HIGH,CRITICAL
           ignore-unfixed: true
-          limit-severities-for-sarif: true
+          #limit-severities-for-sarif: true
           format: sarif
           output: trivy-results.sarif
           exit-code: '1'
