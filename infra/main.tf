@@ -40,7 +40,7 @@ resource "aws_ecr_repository" "app" {
 
 resource "aws_cloudwatch_log_group" "app" {
   name              = "/ecs/${local.name}"
-  retention_in_days = 7
+  retention_in_days = 30
 }
 
 resource "aws_iam_role" "ecs_execution" {

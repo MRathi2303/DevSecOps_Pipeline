@@ -32,7 +32,7 @@ jobs:
           echo "ref=${IMAGE}:${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -56,7 +56,7 @@ jobs:
       - name: Run OWASP ZAP baseline scan
         run: |
           mkdir -p zap-reports
-          chmod 777 zap-reports
+          sudo chown 1000:1000 zap-reports
           docker run --rm --network host \
             -v "${PWD}/zap-reports:/zap/wrk:rw" \
             ghcr.io/zaproxy/zaproxy:stable \
