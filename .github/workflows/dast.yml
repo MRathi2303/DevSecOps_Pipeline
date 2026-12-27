@@ -1,0 +1,79 @@
+name: DAST (OWASP ZAP)
+
+on:
+  workflow_run:
+    workflows: ["Container Build, Scan, SBOM & Publish"]
+    types: [completed]
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  dast:
+    name: OWASP ZAP Baseline Scan
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Set image reference
+        id: meta
+        run: |
+          IMAGE="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            TAG="${{ github.event.workflow_run.head_sha }}"
+          else
+            TAG="latest"
+          fi
+          echo "ref=${IMAGE}:${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and start app container
+        run: |
+          docker pull "${{ steps.meta.outputs.ref }}"
+          docker run -d --name app -p 8080:8080 "${{ steps.meta.outputs.ref }}"
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:8080/healthz; then
+              echo ""
+              echo "App is healthy"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs app
+          exit 1
+
+      - name: Run OWASP ZAP baseline scan
+        run: |
+          mkdir -p zap-reports
+          chmod 777 zap-reports
+          docker run --rm --network host \
+            -v "${PWD}/zap-reports:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py \
+            -t http://127.0.0.1:8080 \
+            -r zap-report.html \
+            -J zap-report.json \
+            -I
+
+      - name: Upload ZAP report artifact
+        if: always() && hashFiles('zap-reports/*') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-dast-report
+          path: zap-reports/
+          retention-days: 30
+
+      - name: Stop app container
+        if: always()
+        run: docker rm -f app || true
