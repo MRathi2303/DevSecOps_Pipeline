@@ -14,7 +14,7 @@ provider "aws" {
 
 locals {
   name = "devsecops-app"
-  repo = "MRathi2303/DevSecOps_Pipeline"
+  repo = "MRathi2303@147794854/DevSecOps_Pipeline@1511563571"
 }
 
 data "aws_vpc" "default" {
