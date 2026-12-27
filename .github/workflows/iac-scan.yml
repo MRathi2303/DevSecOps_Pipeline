@@ -35,6 +35,7 @@ jobs:
           scan-type: config
           scan-ref: .
           severity: HIGH,CRITICAL
+          limit-severities-for-sarif: true
           format: sarif
           output: trivy-config-results.sarif
           exit-code: '1'
